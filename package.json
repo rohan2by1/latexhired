@@ -1,0 +1,50 @@
+{
+  "name": "latexhired",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LatexHired — Serverless Web LaTeX Editor",
+  "author": "LatexHired",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.3",
+    "@codemirror/commands": "^6.6.0",
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/lang-python": "^6.1.0",
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/legacy-modes": "^6.4.0",
+    "@codemirror/lint": "^6.9.7",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/view": "^6.28.0",
+    "@fontsource-variable/albert-sans": "^5.3.0",
+    "@fontsource-variable/fira-code": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/source-code-pro": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/iosevka": "^5.3.0",
+    "@fontsource/playfair-display": "^5.3.0",
+    "@lezer/highlight": "^1.2.5",
+    "@neondatabase/serverless": "^1.2.2",
+    "@replit/codemirror-vim": "^6.4.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.1",
+    "fflate": "^0.8.3",
+    "katex": "^0.19.0",
+    "marked": "^18.1.1",
+    "mathlive": "^0.111.1",
+    "pdfjs-dist": "^4.4.168"
+  },
+  "devDependencies": {
+    "@types/katex": "^0.16.8",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0"
+  }
+}

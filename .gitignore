@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+**/build/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Generated local workspace files
+.latexhired/
+*.log

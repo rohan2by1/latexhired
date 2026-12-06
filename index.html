@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LatexHired</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <!-- light or dark before the first paint; appearance.ts applies the full theme moments later -->
+  <script>try { if (localStorage.getItem("latexhired.themeBase") === "light") document.documentElement.dataset.theme = "light"; } catch { }</script>
+</head>
+
+<body>
+  <section id="welcome">
+    <div class="welcome-drag" data-tauri-drag-region></div>
+    <div class="welcome-panel">
+      <div class="welcome-actions">
+        <button id="welcome-new" class="btn btn-primary btn-lg" title="Create a new room with a 4-digit password">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3.25v9.5M3.25 8h9.5" />
+          </svg>
+          New Room
+        </button>
+      </div>
+      <p id="welcome-error" class="welcome-error" role="alert" hidden></p>
+      <section id="recent" class="welcome-section">
+        <div class="welcome-section-head">
+          <h2>Find room</h2>
+        </div>
+        <div class="room-search-wrap">
+          <input id="room-search" class="room-search" type="search" placeholder="Find room by name…" autocomplete="off"
+            spellcheck="false" />
+        </div>
+        <ul id="recent-list" class="welcome-list room-list"></ul>
+      </section>
+      <section class="welcome-section">
+        <div class="welcome-section-head">
+          <h2>Environment</h2>
+          <button id="welcome-test-env" class="btn btn-outline setup-install" type="button">Test</button>
+        </div>
+        <ul id="setup-list" class="welcome-list setup"></ul>
+      </section>
+      <section class="welcome-section">
+        <h2>Shortcuts</h2>
+        <ul id="shortcut-list" class="welcome-list shortcuts"></ul>
+      </section>
+      <p class="welcome-version">Version <span class="app-version"></span> <span aria-hidden="true">·</span> © 2026
+        LatexHired</p>
+    </div>
+    <div class="welcome-stage" aria-hidden="true">
+      <pre id="typewriter" class="typewriter"></pre>
+      <div class="paper">
+        <div id="paper" class="paper-body"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="hidden">
+    <header id="titlebar" data-tauri-drag-region>
+      <span class="tb-drag" data-tauri-drag-region></span>
+      <button id="btn-open" class="crumb-project" title="Open another project (⌘O)">
+        <span id="project-name"></span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.5L8 10l3.5-3.5" />
+        </svg>
+      </button>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span id="tab" class="crumb-file"></span>
+      <span class="tb-drag" data-tauri-drag-region></span>
+    </header>
+    <header id="toolbar">
+      <nav id="menubar" aria-label="Application menu"></nav>
+      <span class="tb-spacer"></span>
+      <button id="btn-run-file" class="btn" title="Run this Python file in the terminal (⌘R)" hidden>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 2.8v10.4a.6.6 0 00.9.5l8.4-5.2a.6.6 0 000-1L5.4 2.3a.6.6 0 00-.9.5z" />
+        </svg>
+        Run file
+      </button>
+      <select id="compile-target" class="compile-target" title="Main LaTeX file to compile" aria-label="File to compile"
+        hidden></select>
+      <button id="btn-compile" class="btn btn-primary" title="Save and compile (⌘↵)">Compile <kbd>⌘↵</kbd></button>
+      <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings" aria-haspopup="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M2.5 5h5.5M12 5h1.5M2.5 11h1.5M8 11h5.5" />
+          <circle cx="10" cy="5" r="1.75" />
+          <circle cx="6" cy="11" r="1.75" />
+        </svg>
+      </button>
+    </header>
+
+    <main id="layout">
+      <aside id="sidebar">
+        <nav class="side-rail" role="tablist" aria-orientation="vertical" aria-label="Panels">
+          <button id="tab-files" role="tab" aria-selected="true" aria-controls="files-panel" title="File tree"
+            aria-label="File tree"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 4.5V2.75a.5.5 0 01.5-.5h4.25L13 5v6.75a.5.5 0 01-.5.5h-2" />
+              <path d="M3 5a.5.5 0 01.5-.5h4.25L10.5 7.25v6a.5.5 0 01-.5.5H3.5a.5.5 0 01-.5-.5V5z" />
+            </svg></button>
+          <button id="tab-search" role="tab" aria-selected="false" aria-controls="search-panel" title="Search (⇧⌘F)"
+            aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.25" />
+              <path d="M10.25 10.25L13.5 13.5" />
+            </svg></button>
+          <button id="tab-sheet" role="tab" aria-selected="false" aria-controls="sheet-panel" title="Sheet"
+            aria-label="Sheet"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2.5" width="12" height="11" rx="1.25" />
+              <path d="M2 6h12M2 9.75h12M6.25 6v7.5M10.25 6v7.5" />
+            </svg></button>
+          <button id="tab-chat" role="tab" aria-selected="false" aria-controls="chat-view" title="AI Chat (DeepSeek)"
+            aria-label="AI Chat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+              stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 3.5h11a1 1 0 011 1v6.25a1 1 0 01-1 1H6.25L3 14v-2.25h-.5a1 1 0 01-1-1V4.5a1 1 0 011-1z" />
+            </svg></button>
+        </nav>
+        <div class="side-body">
+          <div class="side-head">
+            <h2 id="side-name">File tree</h2>
+            <span class="side-actions">
+              <button id="side-new" class="icon-btn" title="New file" aria-label="New file"><svg width="14" height="14"
+                  viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 2.25H4.5a.5.5 0 00-.5.5v10.5a.5.5 0 00.5.5h7a.5.5 0 00.5-.5V8.5" />
+                  <path d="M12 2v4M10 4h4" />
+                </svg></button>
+              <button id="side-new-folder" class="icon-btn" title="New folder" aria-label="New folder"><svg width="14"
+                  height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 8.5V5.75a1 1 0 00-1-1H7.5L6 3.25H3a1 1 0 00-1 1v7.5a1 1 0 001 1h5" />
+                  <path d="M12 10v4M10 12h4" />
+                </svg></button>
+              <button id="side-upload" class="icon-btn" title="Upload files into the project"
+                aria-label="Upload files"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="M8 10.5V2.75M5 5.5l3-3 3 3" />
+                  <path d="M2.75 10v2.25a1 1 0 001 1h8.5a1 1 0 001-1V10" />
+                </svg></button>
+              <button id="side-refresh" class="icon-btn" title="Refresh" aria-label="Refresh" hidden><svg width="14"
+                  height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 8a5 5 0 11-1.75-3.8" />
+                  <path d="M13 2.5v3h-3" />
+                </svg></button>
+            </span>
+          </div>
+          <div id="files-panel" role="tabpanel">
+            <div id="files"></div>
+            <section id="file-outline">
+              <button id="outline-toggle" class="outline-head" aria-expanded="true" aria-controls="outline-panel">
+                <svg class="chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 4.5L10 8l-3.5 3.5" />
+                </svg>
+                File outline
+              </button>
+              <div id="outline-panel"></div>
+            </section>
+          </div>
+          <div id="search-panel" role="tabpanel" hidden>
+            <input id="search-input" type="text" placeholder="Search in project" aria-label="Search in project"
+              spellcheck="false" autocomplete="off" />
+            <div id="search-results" class="search-results"></div>
+          </div>
+        </div>
+      </aside>
+      <div class="splitter" data-split="sidebar" role="separator" aria-orientation="vertical"
+        aria-label="Resize sidebar" tabindex="0"></div>
+      <section id="editor-pane">
+        <div id="tabs" role="tablist" aria-label="Open files" hidden></div>
+        <div id="work">
+          <div id="work-main">
+            <div id="no-file" class="no-file" hidden>
+              <p>No file open.</p>
+              <p>Pick one from the list, or press <kbd>⌘</kbd><kbd>P</kbd> to go to a file.</p>
+            </div>
+            <div id="editor"></div>
+            <div id="notebook-view" class="notebook-view" hidden></div>
+            <div id="file-preview" hidden></div>
+            <div id="data-view" hidden></div>
+          </div>
+          <div id="split-handle" class="split-handle" role="separator" aria-orientation="vertical"
+            aria-label="Resize side pane" hidden></div>
+          <section id="work-side" aria-label="Side pane" hidden>
+            <header>
+              <span id="side-title" title="Double-click to move this file to the main pane"></span>
+              <button id="side-close" class="icon-btn" title="Close side pane" aria-label="Close side pane">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            </header>
+            <div id="side-body"></div>
+          </section>
+        </div>
+        <section id="log-panel" hidden>
+          <header>
+            <span id="log-title">Log</span>
+            <span class="log-tabs" role="tablist">
+              <button id="log-tab-problems" role="tab" aria-selected="false" aria-controls="problems">Problems</button>
+              <button id="log-tab-output" role="tab" aria-selected="true" aria-controls="log">Output</button>
+            </span>
+            <button id="log-close" class="icon-btn" title="Hide log" aria-label="Hide log">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          </header>
+          <div id="problems" role="tabpanel" hidden></div>
+          <pre id="log" role="tabpanel"></pre>
+        </section>
+        <section id="term-panel" hidden>
+          <header>
+            <span>Terminal</span>
+            <span class="term-actions">
+              <button id="term-stop" class="btn" title="Interrupt what is running (Ctrl+C)">Stop</button>
+              <button id="term-clear" class="btn">Clear</button>
+              <button id="term-close" class="icon-btn" title="Hide terminal" aria-label="Hide terminal">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+            </span>
+          </header>
+          <div id="term-host"></div>
+        </section>
+      </section>
+      <div class="splitter" data-split="pdf" role="separator" aria-orientation="vertical" aria-label="Resize preview"
+        tabindex="0"></div>
+      <section id="pdf-pane">
+        <div id="pdf-bar" hidden>
+          <span id="pdf-page-label"></span>
+          <button id="pdf-download" class="icon-btn" title="Save a copy of the PDF"
+            aria-label="Save a copy of the PDF"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M8 2.75v7.5M5 7.25l3 3 3-3" />
+              <path d="M2.75 10.5v1.75a1 1 0 001 1h8.5a1 1 0 001-1V10.5" />
+            </svg></button>
+          <input id="pdf-find" type="text" placeholder="Find in PDF" aria-label="Find in PDF" spellcheck="false"
+            autocomplete="off" />
+          <span id="pdf-find-count" aria-live="polite"></span>
+          <span class="pdf-zoom">
+            <button id="pdf-zoom-out" class="icon-btn" title="Zoom out" aria-label="Zoom out"><svg width="14"
+                height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8h9" />
+              </svg></button>
+            <button id="pdf-zoom-label" class="btn" title="Fit to width">100%</button>
+            <button id="pdf-zoom-in" class="icon-btn" title="Zoom in" aria-label="Zoom in"><svg width="14" height="14"
+                viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8h9M8 3.5v9" />
+              </svg></button>
+          </span>
+        </div>
+        <div id="pdf-diff" hidden>
+          <span id="pdf-diff-text"></span>
+          <button id="pdf-diff-back" class="btn">Back to the Paper</button>
+        </div>
+        <button id="pdf-goto" class="btn" title="Go to this text in the source" hidden>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.5 8h-9M7.75 4.5L4.25 8l3.5 3.5M2.5 3.25v9.5" />
+          </svg>
+          Show in source
+        </button>
+        <div id="pdf-scroll">
+          <div id="pdf">
+            <div class="pdf-empty">
+              <p>No preview yet.</p>
+              <p>Press <kbd>⌘</kbd><kbd>↵</kbd> to compile the paper.</p>
+              <p>Double-click the PDF to jump to its source.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="sheet-view" hidden></section>
+      <section id="chat-view" hidden></section>
+    </main>
+    <footer id="statusbar">
+      <span id="sb-branch" class="sb-item" hidden></span>
+      <button id="sb-problems" class="sb-item"></button>
+      <button id="status" class="status" title="Show or hide the log" hidden>
+        <span class="status-mark" aria-hidden="true"></span>
+        <span id="status-text"></span>
+      </button>
+      <span class="sb-gap"></span>
+      <button id="sb-track" class="sb-item sb-track"
+        title="Track changes is on: what you type and delete is marked. Click to turn it off." hidden>Tracking
+        changes</button>
+      <span id="sb-vim" class="sb-item"></span>
+      <span id="sb-words" class="sb-item"></span>
+      <span id="sb-cursor" class="sb-item"></span>
+      <span id="sb-kind" class="sb-item"></span>
+      <span id="sb-main" class="sb-item"></span>
+    </footer>
+  </div>
+
+  <div id="settings-popover" role="dialog" aria-label="Settings" hidden>
+    <h3 class="settings-group">Appearance</h3>
+    <label class="settings-row">
+      <span>Theme</span>
+      <select id="setting-theme"></select>
+    </label>
+    <div class="settings-row">
+      <span>Accent</span>
+      <span class="settings-inline">
+        <input id="setting-accent" type="color" aria-label="Accent colour" />
+        <button id="setting-accent-reset" class="btn settings-mini" title="Use the theme's own accent">Theme's</button>
+      </span>
+    </div>
+    <div class="settings-row">
+      <span>Your themes</span>
+      <button id="setting-theme-edit" class="btn settings-mini"
+        title="Make a theme from the one in use, or change one you made">Edit Theme…</button>
+    </div>
+    <label class="settings-row">
+      <span>Interface size</span>
+      <select id="setting-ui-scale">
+        <option value="0.9">90%</option>
+        <option value="1">100%</option>
+        <option value="1.1">110%</option>
+        <option value="1.2">120%</option>
+      </select>
+    </label>
+    <label class="settings-row">
+      <span>Density</span>
+      <select id="setting-density">
+        <option value="comfortable">Comfortable</option>
+        <option value="compact">Compact</option>
+      </select>
+    </label>
+    <h3 class="settings-group">Editor</h3>
+    <label class="settings-row">
+      <span>Font</span>
+      <select id="setting-font"></select>
+    </label>
+    <label class="settings-row" id="setting-font-name-row" hidden>
+      <span>Font name</span>
+      <input id="setting-font-name" type="text" placeholder="e.g. Menlo" spellcheck="false" autocomplete="off" />
+    </label>
+    <label class="settings-row">
+      <span>Font size</span>
+      <select id="setting-fontsize"></select>
+    </label>
+    <label class="settings-row">
+      <span>Line height</span>
+      <select id="setting-line-height">
+        <option value="1.4">Tight</option>
+        <option value="1.65">Normal</option>
+        <option value="1.85">Relaxed</option>
+        <option value="2">Loose</option>
+      </select>
+    </label>
+    <label class="settings-row">
+      <span>Ligatures</span>
+      <input id="setting-ligatures" type="checkbox" role="switch" />
+    </label>
+    <label class="settings-row">
+      <span>Line numbers</span>
+      <select id="setting-line-numbers">
+        <option value="absolute">Absolute</option>
+        <option value="relative">Relative</option>
+        <option value="off">Off</option>
+      </select>
+    </label>
+    <label class="settings-row">
+      <span>Line numbers in cells</span>
+      <input id="setting-cell-numbers" type="checkbox" role="switch" />
+    </label>
+    <label class="settings-row">
+      <span>Vim keys</span>
+      <input id="setting-vim" type="checkbox" role="switch" />
+    </label>
+    <label class="settings-row">
+      <span>Maths preview</span>
+      <input id="setting-math" type="checkbox" role="switch" />
+    </label>
+    <label class="settings-row">
+      <span>Spell check</span>
+      <input id="setting-spell" type="checkbox" role="switch" />
+    </label>
+    <div class="settings-row">
+      <span>Snippets</span>
+      <button id="setting-snippets" class="btn settings-mini"
+        title="A word, then Tab, becomes a whole figure, table or equation">Edit…</button>
+    </div>
+    <label class="settings-row"
+      title="Underlines small LaTeX slips (a missing ~ before \ref, &quot;the the&quot;, straight quotes) with a fix for each">
+      <span>Writing checks</span>
+      <input id="setting-lint" type="checkbox" role="switch" />
+    </label>
+    <h3 class="settings-group">Build</h3>
+    <label class="settings-row">
+      <span>TeX engine</span>
+      <select id="setting-tex-engine">
+        <option value="pdflatex">pdfLaTeX</option>
+        <option value="xelatex">XeLaTeX</option>
+        <option value="lualatex">LuaLaTeX</option>
+      </select>
+    </label>
+    <label class="settings-row" title="Your Texapi.ovh API key (optional if TEXAPI_KEY is set on the server)">
+      <span>Texapi key</span>
+      <input id="setting-texapi-key" class="secret-input" type="text" placeholder="Optional if set on server"
+        autocomplete="off" spellcheck="false" />
+    </label>
+    <label class="settings-row">
+      <span>Compile on save</span>
+      <input id="setting-compile-on-save" type="checkbox" role="switch" />
+    </label>
+    <label class="settings-row">
+      <span>Compile as you type</span>
+      <input id="setting-compile-on-type" type="checkbox" role="switch" />
+    </label>
+    <h3 class="settings-group">Profile</h3>
+    <p class="profile-note">Kept on this computer. Signs new papers and the commits you make in LatexHired.</p>
+    <label class="profile-field"><span>Name</span><input id="profile-name" type="text" autocomplete="off"
+        spellcheck="false" /></label>
+    <label class="profile-field"><span>Email</span><input id="profile-email" type="text" autocomplete="off"
+        spellcheck="false" /></label>
+    <label class="profile-field"><span>Affiliation</span><input id="profile-affiliation" type="text" autocomplete="off"
+        placeholder="University or company" /></label>
+  </div>
+
+  <dialog id="room-modal" class="room-modal" aria-label="Room access">
+    <form id="room-modal-form" method="dialog" class="room-modal-body" autocomplete="off">
+      <h3 id="room-modal-title">Enter room password</h3>
+      <p id="room-modal-sub" class="room-modal-sub"></p>
+      <label id="room-name-field" class="room-field" hidden>
+        <span>Room name</span>
+        <input id="room-name-input" type="text" placeholder="e.g. thesis-draft" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="room-field">
+        <span>4-digit numeric password</span>
+        <input id="room-pass-input" class="secret-input room-pass-input" type="text" inputmode="numeric" maxlength="4"
+          pattern="\d{4}" placeholder="••••" autocomplete="off" spellcheck="false" />
+      </label>
+      <p id="room-modal-error" class="room-modal-error" role="alert" hidden></p>
+      <div class="room-modal-actions">
+        <button id="room-modal-cancel" type="button" class="btn btn-outline">Cancel</button>
+        <button id="room-modal-submit" type="submit" class="btn btn-primary">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="review" aria-label="Review cards">
+    <header class="review-head">
+      <span id="review-count"></span>
+      <span id="review-where"></span>
+      <button id="review-close" class="icon-btn" aria-label="Stop reviewing"><svg width="14" height="14"
+          viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+          aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg></button>
+    </header>
+    <div id="review-question" class="review-card"></div>
+    <div id="review-answer" class="review-card review-answer" hidden></div>
+    <button id="review-show" class="btn btn-primary review-show">Show answer <kbd>Space</kbd></button>
+    <div id="review-grades" class="review-grades" hidden>
+      <button class="btn" data-grade="0">Again<span class="review-when"></span><kbd>1</kbd></button>
+      <button class="btn" data-grade="1">Hard<span class="review-when"></span><kbd>2</kbd></button>
+      <button class="btn" data-grade="2">Good<span class="review-when"></span><kbd>3</kbd></button>
+      <button class="btn" data-grade="3">Easy<span class="review-when"></span><kbd>4</kbd></button>
+    </div>
+  </dialog>
+
+  <dialog id="about" aria-labelledby="about-name">
+    <div class="about-body" tabindex="-1" autofocus>
+      <header class="about-head">
+        <img id="about-icon" alt="" width="44" height="44" />
+        <div>
+          <h2 id="about-name">LatexHired</h2>
+          <p class="about-version">Version <span class="app-version"></span></p>
+        </div>
+        <button id="about-close" class="icon-btn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16"
+            fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg></button>
+      </header>
+      <p class="about-motto">LaTeX papers, built cleanly on your desktop.</p>
+      <p class="about-story">LatexHired is a focused desktop LaTeX editor built in Electron.</p>
+      <p class="about-sign">LatexHired</p>
+    </div>
+    <footer class="about-foot">
+      <span class="about-promise">Local-first LaTeX workspace.</span>
+      <span>© 2026</span>
+    </footer>
+  </dialog>
+
+  <dialog id="whatsnew" aria-labelledby="whatsnew-title">
+    <div class="about-body" tabindex="-1" autofocus>
+      <header class="about-head">
+        <span class="whatsnew-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.5 3.5l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6L4 10l4.6-1.9z" />
+            <path d="M17.5 14.5l.85 2.15 2.15.85-2.15.85-.85 2.15-.85-2.15-2.15-.85 2.15-.85z" fill="currentColor" />
+            <path d="M18 3.75v3M16.5 5.25h3" />
+          </svg></span>
+        <div>
+          <h2 id="whatsnew-title">What's new</h2>
+          <p class="about-version">LatexHired <span id="whatsnew-version"></span></p>
+        </div>
+        <button id="whatsnew-close" class="icon-btn" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16"
+            fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" />
+          </svg></button>
+      </header>
+      <div id="whatsnew-notes"></div>
+    </div>
+    <footer class="about-foot">
+      <span>Every version's notes are on GitHub.</span>
+      <button id="whatsnew-ok" class="btn btn-primary">Continue</button>
+    </footer>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

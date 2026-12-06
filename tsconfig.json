@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2021",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "lib": ["ES2021", "DOM", "DOM.Iterable"],
+    "baseUrl": ".",
+    "paths": {
+      "@tauri-apps/api/core": ["src/tauri-shim/core.ts"],
+      "@tauri-apps/api/event": ["src/tauri-shim/event.ts"],
+      "@tauri-apps/api/app": ["src/tauri-shim/app.ts"],
+      "@tauri-apps/api/window": ["src/tauri-shim/window.ts"],
+      "@tauri-apps/plugin-dialog": ["src/tauri-shim/dialog.ts"],
+      "@tauri-apps/plugin-clipboard-manager": ["src/tauri-shim/clipboard.ts"],
+      "@tauri-apps/plugin-opener": ["src/tauri-shim/opener.ts"],
+      "@tauri-apps/plugin-process": ["src/tauri-shim/process.ts"],
+      "@tauri-apps/plugin-updater": ["src/tauri-shim/updater.ts"]
+    }
+  },
+  "include": ["src"]
+}
