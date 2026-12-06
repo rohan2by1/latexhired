@@ -99,8 +99,9 @@ let drawJob = 0;
 async function draw() {
   if (!open() || !shownPdf) return;
   const job = ++drawJob;
-  const pdf = await pdfjs.getDocument({ data: shownPdf.slice() }).promise;
+  const task = pdfjs.getDocument({ data: shownPdf.slice() });
   try {
+    const pdf = await task.promise;
     const page = await pdf.getPage(1);
     const base = page.getViewport({ scale: 1 });
     // fitting: as wide as the pane allows, but never more than twice its printed size
@@ -113,7 +114,7 @@ async function draw() {
     canvas.height = vp.height;
     canvas.style.width = `${width}px`;
     canvas.className = "tikz-picture";
-    await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
+    await page.render({ canvas, viewport: vp }).promise;
     if (job !== drawJob || !open()) return;
     const sheet = document.createElement("div");
     sheet.className = "tikz-sheet";
@@ -123,7 +124,7 @@ async function draw() {
     pane!.stage.replaceChildren(sheet);
     renderCanvas();
   } finally {
-    pdf.destroy();
+    await task.destroy();
   }
 }
 
@@ -176,19 +177,20 @@ function exportName(): string {
 
 /** Page one of the picture at `dpi`, as PNG bytes. */
 async function pngBytes(pdfBytes: Uint8Array, dpi: number): Promise<Uint8Array> {
-  const pdf = await pdfjs.getDocument({ data: pdfBytes.slice() }).promise;
+  const task = pdfjs.getDocument({ data: pdfBytes.slice() });
   try {
+    const pdf = await task.promise;
     const page = await pdf.getPage(1);
     const vp = page.getViewport({ scale: dpi / 72 });
     const canvas = document.createElement("canvas");
     canvas.width = vp.width;
     canvas.height = vp.height;
-    await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
+    await page.render({ canvas, viewport: vp }).promise;
     const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
     if (!blob) throw new Error("the picture couldn't be drawn");
     return new Uint8Array(await blob.arrayBuffer());
   } finally {
-    pdf.destroy();
+    await task.destroy();
   }
 }
 

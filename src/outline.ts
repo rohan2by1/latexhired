@@ -24,7 +24,7 @@ export function showOutline(open: boolean) {
   if (open) renderOutline();
 }
 
-toggle.onclick = () => showOutline(panel.hidden);
+toggle.onclick = () => showOutline(Boolean(panel.hidden));
 // Opening another file changes what a note's outline shows.
 let shownFor: string | null = null;
 changeListeners.push(() => {

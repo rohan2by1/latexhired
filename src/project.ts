@@ -231,7 +231,7 @@ export async function showFilePreview(rel: string) {
         canvas.width = vp.width;
         canvas.height = vp.height;
         canvas.style.width = `${cssWidth}px`;
-        await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
+        await page.render({ canvas, viewport: vp }).promise;
         frag.appendChild(canvas);
       }
     } else {

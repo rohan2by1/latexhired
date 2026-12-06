@@ -185,7 +185,7 @@ register(
   { id: "build.compile", group: "Build", title: "Compile", keys: "Mod-Enter", enabled: hasProject, run: compile },
   {
     id: "view.terminal", group: "View", title: "Toggle Terminal", enabled: hasProject, checked: () => !termPanel.hidden,
-    run: () => showTerminal(termPanel.hidden),
+    run: () => showTerminal(Boolean(termPanel.hidden)),
   },
   {
     id: "build.compileOnSave", group: "Build", title: "Compile on Save", enabled: hasProject,

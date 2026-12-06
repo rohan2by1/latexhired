@@ -124,8 +124,9 @@ function el(tag: string, cls: string, text?: string): HTMLElement {
 
 /** Page one of a PDF, `width` px wide. */
 async function pdfThumb(bytes: Uint8Array, width = 280): Promise<HTMLCanvasElement> {
-  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+  const task = pdfjs.getDocument({ data: bytes });
   try {
+    const pdf = await task.promise;
     const page = await pdf.getPage(1);
     const base = page.getViewport({ scale: 1 });
     const dpr = window.devicePixelRatio || 1;
@@ -134,10 +135,10 @@ async function pdfThumb(bytes: Uint8Array, width = 280): Promise<HTMLCanvasEleme
     canvas.width = vp.width;
     canvas.height = vp.height;
     canvas.style.width = `${vp.width / dpr}px`;
-    await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
+    await page.render({ canvas, viewport: vp }).promise;
     return canvas;
   } finally {
-    pdf.destroy();
+    await task.destroy();
   }
 }
 

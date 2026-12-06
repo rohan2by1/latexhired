@@ -110,7 +110,7 @@ export async function openReader(rel: string, bytes: Uint8Array, box: HTMLElemen
     layer.className = "textLayer";
     sheet.appendChild(layer);
     column.appendChild(sheet);
-    await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
+    await page.render({ canvas, viewport: vp }).promise;
     if (appearance.pdfDark) {
       const pictures = await picturesLayer(canvas, page, vp).catch(() => null);
       if (pictures) sheet.insertBefore(pictures, layer);

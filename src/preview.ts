@@ -63,7 +63,7 @@ export async function renderPdf(rel: string) {
     const canvas = document.createElement("canvas");
     canvas.width = vp.width;
     canvas.height = vp.height;
-    await page.render({ canvasContext: canvas.getContext("2d")!, viewport: vp }).promise;
+    await page.render({ canvas, viewport: vp }).promise;
     if (job !== pdfJob) return; // a newer render started
     // The wrapper carries the page's size in PDF points, which SyncTeX and search positions use.
     const sheet = document.createElement("div");
