@@ -6,17 +6,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   const q = getQuery(req);
   const deepTest = q.get("test") === "1";
 
-  const envKey =
+  const texapiKey = (
     process.env.TEXAPI_KEY ||
     process.env.TEXAPI_API_KEY ||
     process.env.VITE_TEXAPI_KEY ||
-    "";
-  const headerKey = typeof req.headers["x-texapi-key"] === "string" ? req.headers["x-texapi-key"] : "";
-  const texapiKey = (envKey || headerKey).trim();
+    ""
+  ).trim();
   const deepseekKey = (process.env.DEEPSEEK_API_KEY || "").trim();
 
   const db = isDbConfigured();
-  const texapiConfigured = Boolean(envKey.trim());
+  const texapiConfigured = Boolean(texapiKey);
   const deepseekConfigured = Boolean(deepseekKey);
 
   if (!deepTest) {

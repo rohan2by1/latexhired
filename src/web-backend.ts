@@ -18,11 +18,7 @@ export interface ServerHealthTestResult extends ServerHealth {
 }
 
 export async function testServerHealth(): Promise<ServerHealthTestResult> {
-  const key = getTexapiKey();
-  const r = await fetch("/api/health?test=1", {
-    cache: "no-store",
-    headers: key ? { "x-texapi-key": key } : undefined,
-  });
+  const r = await fetch("/api/health?test=1", { cache: "no-store" });
   if (!r.ok) {
     throw new Error(`Health check failed (HTTP ${r.status})`);
   }
@@ -36,7 +32,6 @@ export interface WebProject {
   updated_at?: string;
 }
 
-const TEXAPI_KEY_STORAGE = "latexhired.texapiKey";
 const TEXAPI_ENGINE_STORAGE = "latexhired.texapiEngine";
 
 // In-memory preview PDF store: `${projectId}::${rel}` -> Uint8Array
@@ -50,16 +45,6 @@ export async function getServerHealth(): Promise<ServerHealth> {
   } catch {
     return { ok: false, db: false, texapiConfigured: false, deepseekConfigured: false };
   }
-}
-
-export function getTexapiKey(): string {
-  return localStorage.getItem(TEXAPI_KEY_STORAGE) || "";
-}
-
-export function setTexapiKey(key: string): void {
-  const trimmed = key.trim();
-  if (trimmed) localStorage.setItem(TEXAPI_KEY_STORAGE, trimmed);
-  else localStorage.removeItem(TEXAPI_KEY_STORAGE);
 }
 
 export function getTexapiEngine(): "pdflatex" | "xelatex" | "lualatex" {
@@ -256,9 +241,8 @@ export async function webInvoke<T = unknown>(
 
     case "check_tools": {
       const h = await getServerHealth();
-      const hasKey = h.texapiConfigured || Boolean(getTexapiKey());
       return {
-        tex: hasKey ? `Texapi (${getTexapiEngine()})` : null,
+        tex: h.texapiConfigured ? `Texapi (${getTexapiEngine()})` : null,
         python: null,
       } as unknown as T;
     }
@@ -266,7 +250,6 @@ export async function webInvoke<T = unknown>(
     case "compile": {
       const main = normRel(String(a.main || "main.tex"));
       const engine = (a.engine as "pdflatex" | "xelatex" | "lualatex") || getTexapiEngine();
-      const apiKey = getTexapiKey();
 
       const resp = await fetch("/api/compile", {
         method: "POST",
@@ -275,7 +258,6 @@ export async function webInvoke<T = unknown>(
           projectId: root,
           main,
           engine,
-          apiKey: apiKey || undefined,
         }),
       });
 

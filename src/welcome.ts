@@ -4,9 +4,9 @@ import { unzipSync } from "fflate";
 import { formatKeys, getCommand } from "./commands";
 import { ICONS } from "./icons";
 import { $, appEl, setStatus, welcomeEl } from "./core";
-import { promptInput } from "./palette";
+import { closePalette } from "./palette";
 import { openProject } from "./project";
-import { createWebProject, deleteWebProject, getServerHealth, getTexapiEngine, getTexapiKey, listWebProjects, setTexapiKey, testServerHealth, unlockWebProject, type WebProject } from "./web-backend";
+import { createWebProject, deleteWebProject, getServerHealth, getTexapiEngine, listWebProjects, testServerHealth, unlockWebProject, type WebProject } from "./web-backend";
 
 export function showWelcome(show: boolean) {
   welcomeEl.classList.toggle("hidden", !show);
@@ -453,38 +453,13 @@ export function setupRow(ok: boolean, name: string, detail: string): HTMLElement
   return li;
 }
 
-// No Texapi key configured: prompt to enter one in the browser.
-function texapiSetupRow(): HTMLElement {
-  const li = setupRow(false, "Texapi API key", "Set TEXAPI_KEY on the server or enter your Texapi.ovh key to compile PDFs.");
-  const button = document.createElement("button");
-  button.className = "btn btn-outline setup-install";
-  button.textContent = "Set API Key";
-  button.onclick = () => installLatex();
-  li.appendChild(button);
-  return li;
-}
-
-/** Prompt for a Texapi API key and store it in localStorage. */
-export async function installLatex() {
-  promptInput({
-    placeholder: "Texapi API key (from texapi.ovh)",
-    hint: "Stored locally in your browser and sent to /api/compile",
-    submit: async (key) => {
-      setTexapiKey(key);
-      setStatus(key.trim() ? "Texapi API key saved." : "Texapi API key cleared.", "ok");
-      await renderSetup();
-    },
-  });
-}
-
 // Says up front whether Texapi compilation, DeepSeek AI, and Neon DB are active.
 export async function renderSetup() {
   const list = $("setup-list");
   const health = await getServerHealth();
-  const hasKey = health.texapiConfigured || Boolean(getTexapiKey());
-  const texRow = hasKey
+  const texRow = health.texapiConfigured
     ? setupRow(true, "Texapi Compiler", `Ready (${getTexapiEngine()})`)
-    : texapiSetupRow();
+    : setupRow(false, "Texapi Compiler", "Set TEXAPI_KEY in .env (or Vercel env vars).");
   const dsRow = health.deepseekConfigured
     ? setupRow(true, "DeepSeek AI", "Ready (API key configured)")
     : setupRow(false, "DeepSeek AI", "Set DEEPSEEK_API_KEY in .env (or Vercel env vars).");

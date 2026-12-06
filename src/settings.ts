@@ -7,7 +7,7 @@ import { editorPrefs, LineNumberStyle, prefEffects, view } from "./editor";
 import { mathPrefs } from "./mathpreview";
 import { cellPrefEffects, cellViews } from "./notebook";
 import { refreshSpelling, spellPrefs } from "./spell";
-import { getTexapiEngine, getTexapiKey, setTexapiEngine, setTexapiKey } from "./web-backend";
+import { getTexapiEngine, setTexapiEngine } from "./web-backend";
 import { refreshSidePrefs, sideView } from "./split";
 import { refreshTerminalTheme } from "./terminal";
 import { lintPrefs, saveLintPrefs } from "./texassist";
@@ -98,7 +98,6 @@ export function applySettings() {
   $<HTMLInputElement>("setting-compile-on-save").checked = settings.compileOnSave;
   $<HTMLInputElement>("setting-compile-on-type").checked = settings.compileOnType;
   $<HTMLSelectElement>("setting-tex-engine").value = getTexapiEngine();
-  $<HTMLInputElement>("setting-texapi-key").value = getTexapiKey();
   $<HTMLInputElement>("setting-vim").checked = settings.vim;
   $<HTMLSelectElement>("setting-line-numbers").value = settings.lineNumbers;
   $<HTMLInputElement>("setting-cell-numbers").checked = settings.cellLineNumbers;
@@ -145,9 +144,6 @@ $("setting-vim").addEventListener("change", (e) => {
 });
 $("setting-tex-engine").addEventListener("change", (e) => {
   setTexapiEngine((e.target as HTMLSelectElement).value as "pdflatex" | "xelatex" | "lualatex");
-});
-$("setting-texapi-key").addEventListener("change", (e) => {
-  setTexapiKey((e.target as HTMLInputElement).value);
 });
 $("setting-line-numbers").addEventListener("change", (e) => {
   updateSettings({ lineNumbers: (e.target as HTMLSelectElement).value as LineNumberStyle });

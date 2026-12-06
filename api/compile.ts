@@ -12,7 +12,6 @@ interface CompileRequestBody {
   projectId?: string;
   main?: string;
   engine?: "pdflatex" | "xelatex" | "lualatex";
-  apiKey?: string;
   files?: CompileFileInput[];
 }
 
@@ -24,18 +23,18 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   try {
     const body = await readJsonBody<CompileRequestBody>(req);
-    const envKey =
+    const apiKey = (
       process.env.TEXAPI_KEY ||
       process.env.TEXAPI_API_KEY ||
       process.env.VITE_TEXAPI_KEY ||
-      "";
-    const apiKey = (envKey || body.apiKey || "").trim();
+      ""
+    ).trim();
     if (!apiKey) {
       sendJson(res, 400, {
         ok: false,
         pdfBase64: null,
         engine: body.engine || "pdflatex",
-        log: "Missing Texapi API key. Set TEXAPI_KEY in your environment variables or add your Texapi key in Settings.",
+        log: "Missing Texapi API key. Set TEXAPI_KEY in your environment variables.",
       });
       return;
     }

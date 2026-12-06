@@ -1,11 +1,9 @@
 // Compiling the paper.
 import { invoke } from "@tauri-apps/api/core";
-import { ask } from "@tauri-apps/plugin-dialog";
 import { $, current, mainFile, root, setStatus, showLog, VIEWABLE } from "./core";
 import { explain, parseLog, Problem } from "./diagnostics";
 import { view } from "./editor";
 import { renderPdf } from "./preview";
-import { installLatex } from "./welcome";
 import { problemSummary, setProblems } from "./problems";
 import { save } from "./project";
 import { settings } from "./settings";
@@ -64,13 +62,10 @@ export async function compile({ quiet = false } = {}) {
       setStatus(`Compiled with ${res.engine}${summary ? ` · ${summary}` : ""}`, "ok");
       refreshFiles();
     } else {
-      setStatus(summary ? `Compile failed: ${summary}` : `Compile failed (${res.engine})`, "err");
       if (res.log.includes("Missing Texapi API key")) {
-        const yes = await ask("No Texapi API key is configured.\n\nWould you like to enter your Texapi.ovh API key now?", {
-          title: "Texapi API Key",
-          okLabel: "Set API Key",
-        });
-        if (yes) await installLatex();
+        setStatus("Missing TEXAPI_KEY in environment", "err");
+      } else {
+        setStatus(summary ? `Compile failed: ${summary}` : `Compile failed (${res.engine})`, "err");
       }
     }
   } catch (e) {
